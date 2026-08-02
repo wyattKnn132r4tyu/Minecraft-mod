@@ -1,0 +1,25 @@
+name: Speedsters
+version: '${version}'
+main: com.wyatt.speedsters.SpeedstersPlugin
+api-version: '1.21'
+authors: [wyatt]
+description: Speed Force powers for Paper 1.21.11 - tiers, water running, wall running and phase dashing.
+website: https://github.com/wyattKnn132r4tyu/Minecraft-mod
+folia-supported: false
+
+commands:
+  speedster:
+    description: Manage and use Speed Force powers.
+    usage: /speedster help
+    aliases: [sp, flash]
+
+permissions:
+  speedsters.use:
+    description: Allows a granted speedster to actually use their powers.
+    default: true
+  speedsters.trail:
+    description: Allows changing your lightning trail colour.
+    default: true
+  speedsters.admin:
+    description: Grant, revoke and configure speedsters.
+    default: op

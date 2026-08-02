@@ -1,0 +1,111 @@
+# ============================================================
+#  Speedsters - Speed Force movement powers (Paper 1.21.11)
+#  Powers are granted with /speedster give <player>.
+# ============================================================
+
+# Worlds where powers are completely disabled.
+disabled-worlds:
+  - ""
+
+hud:
+  # Boss bar showing Speed Force energy, tier and charge.
+  boss-bar: true
+  # Action bar showing live speed in blocks/second.
+  action-bar: true
+
+# The "charge" is your build-up of momentum: it climbs while you sprint and
+# decays when you stop. Every power scales off it, so a standing start feels
+# slow and a long run feels ridiculous.
+charge:
+  # Charge gained per tick while sprinting (1.0 = fully charged).
+  gain-per-tick: 0.012
+  # Charge lost per tick while not sprinting.
+  decay-per-tick: 0.05
+  # Minimum horizontal speed (blocks/tick) that counts as "running".
+  min-speed: 0.05
+
+speed:
+  # Speed potion amplifier at full charge = base + (per-tier * tier).
+  # Tier 5 default = 1 + (1 * 5) = amplifier 6 at full charge.
+  base-amplifier: 1
+  amplifier-per-tier: 1
+  # Extra forward push applied at high charge (0 disables). Keep this low;
+  # large values cause "moved too quickly" rubber-banding on strict servers.
+  momentum-push: 0.06
+  # Charge required before the momentum push kicks in.
+  momentum-push-threshold: 0.6
+
+# Speed Force stamina. Set enabled to false for unlimited powers.
+energy:
+  enabled: true
+  maximum: 100.0
+  # Drained per tick while charged and moving (scaled by charge).
+  drain-per-tick: 0.28
+  # Regenerated per tick while not charging.
+  regen-per-tick: 0.9
+  # Extra drain while wall running / ceiling running.
+  wall-run-drain: 0.6
+  ceiling-run-drain: 1.4
+  # When energy hits 0 you burn out: powers cut, slowness applied.
+  burnout-slowness-ticks: 60
+  # Fraction of max energy you must recover before powers return.
+  burnout-recovery-fraction: 0.3
+
+# Tier unlocks. Set a tier to a high number to effectively disable a power.
+powers:
+  water-run:
+    enabled: true
+    tier: 2
+    # Charge required to stay on the surface.
+    min-charge: 0.45
+  wall-run:
+    enabled: true
+    tier: 3
+    min-charge: 0.5
+    # Max ticks you can stay stuck to a wall before you drop off.
+    max-ticks: 45
+    climb-speed: 0.34
+  ceiling-run:
+    enabled: true
+    tier: 5
+    min-charge: 0.85
+  phase-dash:
+    enabled: true
+    tier: 4
+    # SWAP_HANDS (F key) or DOUBLE_SNEAK.
+    trigger: SWAP_HANDS
+    distance: 7.0
+    cooldown-ms: 2500
+    energy-cost: 18.0
+    # Dashes will never pass through these blocks.
+    blacklist:
+      - BEDROCK
+      - BARRIER
+      - OBSIDIAN
+      - CRYING_OBSIDIAN
+      - ANCIENT_DEBRIS
+      - REINFORCED_DEEPSLATE
+      - END_PORTAL_FRAME
+  no-fall-damage:
+    enabled: true
+    tier: 4
+    min-charge: 0.4
+  sonic-boom:
+    # Cosmetic shockwave the moment you hit full charge.
+    enabled: true
+
+# Distance (in blocks, run while charged) needed to reach each tier.
+progression:
+  enabled: true
+  thresholds:
+    tier-2: 500
+    tier-3: 1500
+    tier-4: 4000
+    tier-5: 10000
+
+tier-names:
+  1: "Initiate"
+  2: "Streak"
+  3: "Blur"
+  4: "Sonic"
+  5: "Speed Force Conduit"
