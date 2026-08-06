@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Desk — school assistant</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --text: #16181d;
+    --text-dim: #62666e;
+    --text-faint: #8b8f97;
+    --border: #e2e5ea;
+    --accent: #3b6cf6;
+    --accent-soft: #e8eeff;
+    --danger: #d6453d;
+    --danger-soft: #fdecea;
+    --warn: #b06d00;
+    --warn-soft: #fdf1dd;
+    --ok: #1f7a4d;
+    --ok-soft: #e4f4ec;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16,18,25,.06), 0 4px 16px rgba(16,18,25,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101216;
+      --surface: #181b21;
+      --surface-2: #1f232b;
+      --text: #e9ebef;
+      --text-dim: #a2a8b4;
+      --text-faint: #767d8a;
+      --border: #2a2f38;
+      --accent: #6b93ff;
+      --accent-soft: #1c2740;
+      --danger: #ff7a70;
+      --danger-soft: #3a1f1d;
+      --warn: #e0a642;
+      --warn-soft: #362a17;
+      --ok: #5cc98f;
+      --ok-soft: #16301f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --surface: #fff; --surface-2: #f0f2f5; --text: #16181d;
+    --text-dim: #62666e; --text-faint: #8b8f97; --border: #e2e5ea;
+    --accent: #3b6cf6; --accent-soft: #e8eeff; --danger: #d6453d; --danger-soft: #fdecea;
+    --warn: #b06d00; --warn-soft: #fdf1dd; --ok: #1f7a4d; --ok-soft: #e4f4ec;
+    --shadow: 0 1px 2px rgba(16,18,25,.06), 0 4px 16px rgba(16,18,25,.05);
+  }
+  :root[data-theme="dark"] {
+    --bg: #101216; --surface: #181b21; --surface-2: #1f232b; --text: #e9ebef;
+    --text-dim: #a2a8b4; --text-faint: #767d8a; --border: #2a2f38;
+    --accent: #6b93ff; --accent-soft: #1c2740; --danger: #ff7a70; --danger-soft: #3a1f1d;
+    --warn: #e0a642; --warn-soft: #362a17; --ok: #5cc98f; --ok-soft: #16301f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar { display: flex; align-items: baseline; gap: 12px; padding: 16px 0 12px; }
+  .brand { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+  .brand span { color: var(--accent); }
+  .today-label { color: var(--text-dim); font-size: 13px; }
+  .spacer { flex: 1; }
+  .icon-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 8px; padding: 5px 9px; cursor: pointer; font-size: 13px; line-height: 1.2;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+  /* ---------- quick add ---------- */
+  .quickadd { display: flex; gap: 8px; padding-bottom: 12px; }
+  .quickadd input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 11px 13px; font-size: 15px; font-family: inherit;
+    box-shadow: var(--shadow);
+  }
+  .quickadd input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  .quickadd input::placeholder { color: var(--text-faint); }
+  .btn {
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+    padding: 0 18px; font-size: 14px; font-weight: 560; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn.ghost:hover { background: var(--surface-2); filter: none; }
+  .btn.sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+  .parse-hint {
+    font-size: 12.5px; color: var(--text-faint); padding-bottom: 12px; margin-top: -6px;
+    min-height: 18px;
+  }
+  .parse-hint b { color: var(--accent); font-weight: 560; }
+
+  /* ---------- tabs ---------- */
+  nav.tabs { display: flex; gap: 2px; }
+  nav.tabs button {
+    background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-dim);
+    padding: 8px 12px; font-size: 14px; font-weight: 520; cursor: pointer; font-family: inherit;
+  }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  nav.tabs .count {
+    background: var(--surface-2); border-radius: 20px; padding: 1px 6px;
+    font-size: 11px; margin-left: 5px; color: var(--text-dim);
+  }
+
+  /* ---------- layout bits ---------- */
+  main { padding-top: 20px; }
+  .view[hidden] { display: none; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+  }
+  h2.sec {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint);
+    margin: 0 0 10px; font-weight: 650;
+  }
+  .empty { color: var(--text-faint); font-size: 14px; padding: 6px 0; }
+
+  /* ---------- stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .stat .n { font-size: 24px; font-weight: 660; letter-spacing: -.02em; line-height: 1.1; }
+  .stat .l { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .stat.bad .n { color: var(--danger); }
+  .stat.warn .n { color: var(--warn); }
+  .stat.good .n { color: var(--ok); }
+  @media (max-width: 620px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---------- assignment rows ---------- */
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  li.item {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 10px 0; border-top: 1px solid var(--border);
+  }
+  li.item:first-child { border-top: 0; }
+  li.item.done .title { text-decoration: line-through; color: var(--text-faint); }
+  .check {
+    appearance: none; -webkit-appearance: none; flex: none;
+    width: 19px; height: 19px; margin-top: 2px; border: 1.5px solid var(--border);
+    border-radius: 6px; cursor: pointer; background: var(--surface); position: relative;
+  }
+  .check:hover { border-color: var(--accent); }
+  .check:checked { background: var(--ok); border-color: var(--ok); }
+  .check:checked::after {
+    content: ""; position: absolute; left: 6px; top: 2px; width: 4px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(42deg);
+  }
+  .item-main { flex: 1; min-width: 0; }
+  .title { font-size: 14.5px; font-weight: 520; overflow-wrap: anywhere; }
+  .meta { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+  .pill {
+    font-size: 11.5px; padding: 1px 7px; border-radius: 20px; background: var(--surface-2);
+    color: var(--text-dim); white-space: nowrap;
+  }
+  .pill.due-over { background: var(--danger-soft); color: var(--danger); font-weight: 560; }
+  .pill.due-soon { background: var(--warn-soft); color: var(--warn); font-weight: 560; }
+  .pill.due-ok { background: var(--surface-2); }
+  .pill.prio-high { background: var(--danger-soft); color: var(--danger); }
+  .note { font-size: 12.5px; color: var(--text-dim); margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .row-actions { display: flex; gap: 4px; flex: none; opacity: 0; transition: opacity .12s; }
+  li.item:hover .row-actions, li.item:focus-within .row-actions { opacity: 1; }
+  @media (hover: none) { .row-actions { opacity: 1; } }
+  .x-btn {
+    background: none; border: 0; color: var(--text-faint); cursor: pointer;
+    font-size: 13px; padding: 3px 6px; border-radius: 6px; font-family: inherit;
+  }
+  .x-btn:hover { background: var(--surface-2); color: var(--text); }
+
+  /* ---------- filters ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 20px; padding: 5px 12px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .chip:hover { color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 540; }
+
+  /* ---------- classes ---------- */
+  .class-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); }
+  .class-row:first-child { border-top: 0; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .class-name { font-weight: 540; font-size: 14.5px; }
+  .class-sub { font-size: 12.5px; color: var(--text-dim); }
+  .form-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .form-grid input, .form-grid select {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit;
+  }
+  .form-grid input:focus, .form-grid select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  /* ---------- assistant ---------- */
+  .chat { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .msg { max-width: 92%; }
+  .msg.me {
+    align-self: flex-end; background: var(--accent); color: #fff;
+    padding: 8px 13px; border-radius: 14px 14px 3px 14px; font-size: 14.5px;
+  }
+  .msg.bot {
+    align-self: flex-start; background: var(--surface); border: 1px solid var(--border);
+    padding: 12px 14px; border-radius: 14px 14px 14px 3px; box-shadow: var(--shadow); width: 100%;
+  }
+  .msg.bot p { margin: 0 0 8px; font-size: 14.5px; }
+  .msg.bot p:last-child { margin-bottom: 0; }
+  .msg.bot ul.list { margin-top: 6px; }
+  .msg.bot .lead { font-weight: 560; }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .askbar { display: flex; gap: 8px; }
+  .askbar input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 11px 13px; font-size: 15px; font-family: inherit;
+  }
+  .askbar input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .plan-block { display: flex; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--border); font-size: 14px; }
+  .plan-block:first-of-type { border-top: 0; }
+  .plan-time { flex: none; width: 92px; color: var(--text-dim); font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 1px; }
+  .plan-what { flex: 1; }
+  .plan-block.break .plan-what { color: var(--text-faint); font-style: italic; }
+
+  footer { text-align: center; color: var(--text-faint); font-size: 12.5px; padding: 28px 0 10px; }
+  footer button { font-size: 12.5px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Study<span>Desk</span></div>
+      <div class="today-label" id="todayLabel"></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="themeBtn" title="Toggle light / dark">Theme</button>
+    </div>
+
+    <div class="quickadd">
+      <input id="quickInput" autocomplete="off" spellcheck="false"
+             placeholder="Add anything — e.g. “Lab report for Chem due friday 2h !!”">
+      <button class="btn" id="quickBtn">Add</button>
+    </div>
+    <div class="parse-hint" id="parseHint"></div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="today" aria-selected="true">Today</button>
+      <button role="tab" data-tab="all" aria-selected="false">Assignments <span class="count" id="cAll">0</span></button>
+      <button role="tab" data-tab="classes" aria-selected="false">Classes <span class="count" id="cCls">0</span></button>
+      <button role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ TODAY ============ -->
+  <section class="view" id="view-today">
+    <div class="stats">
+      <div class="stat bad"><div class="n" id="sOver">0</div><div class="l">Overdue</div></div>
+      <div class="stat warn"><div class="n" id="sToday">0</div><div class="l">Due today</div></div>
+      <div class="stat"><div class="n" id="sWeek">0</div><div class="l">Next 7 days</div></div>
+      <div class="stat good"><div class="n" id="sDone">0</div><div class="l">Done this week</div></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">Start here</h2>
+      <div id="focusList"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">Overdue</h2>
+      <div id="overdueList"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">Due today &amp; tomorrow</h2>
+      <div id="soonList"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">Rest of the week</h2>
+      <div id="weekList"></div>
+    </div>
+  </section>
+
+  <!-- ============ ALL ASSIGNMENTS ============ -->
+  <section class="view" id="view-all" hidden>
+    <div class="filters" id="filters">
+      <button class="chip" data-filter="status" data-value="open" aria-pressed="true">Open</button>
+      <button class="chip" data-filter="status" data-value="done" aria-pressed="false">Done</button>
+      <button class="chip" data-filter="status" data-value="all" aria-pressed="false">All</button>
+      <span style="width:10px"></span>
+      <span id="classFilters"></span>
+    </div>
+    <div class="card"><div id="allList"></div></div>
+  </section>
+
+  <!-- ============ CLASSES ============ -->
+  <section class="view" id="view-classes" hidden>
+    <div class="card">
+      <h2 class="sec">Your classes</h2>
+      <div id="classList"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec">Add a class</h2>
+      <div class="form-grid">
+        <input id="clsName" placeholder="Class name (e.g. Chemistry)" style="flex:2;min-width:180px">
+        <input id="clsTeacher" placeholder="Teacher (optional)" style="flex:1;min-width:140px">
+        <input id="clsRoom" placeholder="Room (optional)" style="width:110px">
+        <button class="btn" id="clsAdd">Add class</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ASSISTANT ============ -->
+  <section class="view" id="view-assistant" hidden>
+    <div class="suggestions" id="suggestions"></div>
+    <div class="chat" id="chat"></div>
+    <div class="askbar">
+      <input id="askInput" autocomplete="off" placeholder="Ask me about your work…">
+      <button class="btn" id="askBtn">Ask</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  Everything is stored in this browser only — nothing leaves your device.
+  <br>
+  <button class="x-btn" id="exportBtn">Export backup</button>
+  <button class="x-btn" id="importBtn">Import backup</button>
+  <button class="x-btn" id="sampleBtn">Load sample data</button>
+  <button class="x-btn" id="wipeBtn">Erase everything</button>
+  <input type="file" id="importFile" accept="application/json" class="sr">
+</footer>
+
+<script>
+"use strict";
+
+/* =======================================================================
+   State + persistence
+   ======================================================================= */
+
+const KEY = "studydesk.v1";
+const PALETTE = ["#3b6cf6","#e0533d","#1f9d55","#8b5cf6","#d98d00","#0d9aa8","#d43f8d","#5b6270"];
+
+let state = load();
+
+function blank() {
+  return { classes: [], assignments: [], settings: { theme: "auto" } };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return blank();
+    const d = JSON.parse(raw);
+    return {
+      classes: Array.isArray(d.classes) ? d.classes : [],
+      assignments: Array.isArray(d.assignments) ? d.assignments : [],
+      settings: Object.assign({ theme: "auto" }, d.settings || {})
+    };
+  } catch (e) {
+    console.warn("Could not read saved data, starting fresh.", e);
+    return blank();
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("Could not save.", e);
+  }
+}
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+/* =======================================================================
+   Dates
+   ======================================================================= */
+
+const MS_DAY = 86400000;
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MON_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function isoOf(d) {
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+function todayISO() { return isoOf(new Date()); }
+function parseISO(s) {
+  const p = String(s).split("-").map(Number);
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+/** Whole days from today to `iso`. Negative = in the past. */
+function daysUntil(iso) {
+  if (!iso) return 9999;
+  return Math.round((parseISO(iso) - parseISO(todayISO())) / MS_DAY);
+}
+function addDaysISO(iso, n) {
+  const d = parseISO(iso);
+  d.setDate(d.getDate() + n);
+  return isoOf(d);
+}
+function prettyDate(iso) {
+  if (!iso) return "no due date";
+  const d = daysUntil(iso), dt = parseISO(iso);
+  if (d === 0) return "today";
+  if (d === 1) return "tomorrow";
+  if (d === -1) return "yesterday";
+  if (d < 0) return Math.abs(d) + " days late";
+  if (d < 7) return DAY_NAMES[dt.getDay()];
+  return MON_NAMES[dt.getMonth()] + " " + dt.getDate();
+}
+function fmtMins(m) {
+  if (!m) return "";
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h && r) return h + "h " + r + "m";
+  if (h) return h + "h";
+  return r + "m";
+}
+function fmtClock(mins) {
+  let h = Math.floor(mins / 60) % 24, m = mins % 60;
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return h + ":" + String(m).padStart(2, "0") + " " + ap;
+}
+function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+/* =======================================================================
+   Selectors
+   ======================================================================= */
+
+const openItems  = () => state.assignments.filter(a => !a.done);
+const byId       = id => state.classes.find(c => c.id === id);
+const className  = id => (byId(id) || {}).name || "";
+const classColor = id => (byId(id) || {}).color || "var(--text-faint)";
+
+const isOverdue  = a => !a.done && a.due && daysUntil(a.due) < 0;
+const dueOn      = (a, n) => !a.done && a.due && daysUntil(a.due) === n;
+const dueWithin  = (a, n) => { if (a.done || !a.due) return false; const d = daysUntil(a.due); return d >= 0 && d <= n; };
+
+/**
+ * How loudly something is shouting for attention.
+ * Overdue dominates; then the ramp over the last ~8 days; then priority;
+ * then a nudge so long tasks get started before short ones.
+ */
+function urgency(a) {
+  const d = a.due ? daysUntil(a.due) : 30;
+  let s = d < 0 ? 100 + Math.min(-d, 14) * 5 : Math.max(0, 40 - d * 5);
+  s += ({ low: 0, normal: 8, high: 20 })[a.priority] || 8;
+  s += Math.min((a.est || 0) / 15, 8);
+  return s;
+}
+const byUrgency = (a, b) => urgency(b) - urgency(a);
+function sortedOpen() { return openItems().slice().sort(byUrgency); }
+
+/* =======================================================================
+   Mutations
+   ======================================================================= */
+
+function addClass(name, teacher, room) {
+  name = (name || "").trim();
+  if (!name) return null;
+  const hit = state.classes.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (hit) return hit;
+  const c = {
+    id: uid(), name,
+    teacher: (teacher || "").trim(),
+    room: (room || "").trim(),
+    color: PALETTE[state.classes.length % PALETTE.length]
+  };
+  state.classes.push(c);
+  save();
+  return c;
+}
+
+function addAssignment(fields) {
+  const a = Object.assign({
+    id: uid(), title: "Untitled", classId: null, due: null, type: "homework",
+    est: 45, priority: "normal", done: false, doneAt: null, notes: "",
+    createdAt: new Date().toISOString()
+  }, fields);
+  state.assignments.push(a);
+  save();
+  return a;
+}
+
+function toggleDone(id) {
+  const a = state.assignments.find(x => x.id === id);
+  if (!a) return;
+  a.done = !a.done;
+  a.doneAt = a.done ? new Date().toISOString() : null;
+  save();
+  // The chat log isn't re-rendered, so keep any copy of this row in sync by hand.
+  document.querySelectorAll('#chat [data-toggle="' + a.id + '"]').forEach(cb => {
+    cb.checked = a.done;
+    const li = cb.closest("li");
+    if (li) li.classList.toggle("done", a.done);
+  });
+  renderAll();
+}
+
+function removeAssignment(id) {
+  state.assignments = state.assignments.filter(a => a.id !== id);
+  save();
+  renderAll();
+}
+
+function removeClass(id) {
+  const n = state.assignments.filter(a => a.classId === id).length;
+  const c = byId(id);
+  const msg = n
+    ? `Delete “${c.name}”? ${plural(n, "assignment")} will stay but lose the class label.`
+    : `Delete “${c.name}”?`;
+  if (!confirm(msg)) return;
+  state.classes = state.classes.filter(c => c.id !== id);
+  state.assignments.forEach(a => { if (a.classId === id) a.classId = null; });
+  save();
+  renderAll();
+}
+
+/* =======================================================================
+   Natural-language quick add
+   -----------------------------------------------------------------------
+   "Lab report for Chem due friday 2h !!"
+     -> title "Lab report", class Chem, due this Friday, 120 min, high priority
+   ======================================================================= */
+
+const WEEKDAYS = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+const TYPE_WORDS = [
+  [/\b(essays?|papers?|write[- ]?up)\b/i, "essay"],
+  [/\b(exams?|tests?|quiz(?:zes)?|midterms?|finals?)\b/i, "exam"],
+  [/\b(projects?)\b/i, "project"],
+  [/\b(read(?:ing)?s?|chapters?)\b/i, "reading"],
+  [/\b(labs?)\b/i, "lab"],
+  [/\b(present(?:ation)?s?|slides?|decks?)\b/i, "presentation"],
+  [/\b(studys?|study|review|revise|revision)\b/i, "study"]
+];
+
+/**
+ * Find a class from a typed fragment. Only ever widens from the guess
+ * ("chem" -> Chemistry), never narrows, so "chemistry test" matches nothing
+ * and the word "test" survives into the title.
+ */
+function matchClass(guess) {
+  guess = String(guess).trim().toLowerCase();
+  if (guess.length < 3) return null;
+  return state.classes.find(c => {
+    const n = c.name.toLowerCase();
+    return n === guess || n.startsWith(guess);
+  }) || null;
+}
+
+/** Consume the first match of `re`, returning the match and stripping it from the text. */
+function take(text, re) {
+  const m = text.match(re);
+  if (!m) return { text, m: null };
+  return { text: text.slice(0, m.index) + " " + text.slice(m.index + m[0].length), m };
+}
+
+function nextWeekday(target, forceNext) {
+  const today = parseISO(todayISO());
+  let delta = (target - today.getDay() + 7) % 7;
+  if (delta === 0) delta = 7;          // "friday" on a Friday means the next one
+  if (forceNext && delta < 7) delta += 7;
+  return addDaysISO(todayISO(), delta);
+}
+
+function parseQuickAdd(raw) {
+  let t = " " + String(raw).trim() + " ";
+  const out = { title: "", classId: null, due: null, est: null, priority: "normal", type: "homework" };
+  const found = {};
+  let r;
+
+  /* priority */
+  r = take(t, /(!!+|\bhigh priority\b|\burgent\b|\bimportant\b)/i);
+  if (r.m) { out.priority = "high"; t = r.text; found.priority = "high"; }
+  else {
+    r = take(t, /(\blow priority\b|\bwhenever\b|\bno rush\b)/i);
+    if (r.m) { out.priority = "low"; t = r.text; found.priority = "low"; }
+  }
+
+  /* duration — hours first so "2h" doesn't get eaten by the minutes rule */
+  r = take(t, /\b(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i);
+  if (r.m) { out.est = Math.round(parseFloat(r.m[1]) * 60); t = r.text; }
+  else {
+    r = take(t, /\b(\d+)\s*(?:minutes?|mins?|m)\b/i);
+    if (r.m) { out.est = parseInt(r.m[1], 10); t = r.text; }
+  }
+  if (out.est) found.est = out.est;
+
+  /* explicit class tag: #chem */
+  r = take(t, /#([A-Za-z0-9][\w-]*)/);
+  if (r.m) {
+    const c = matchClass(r.m[1]) || addClass(r.m[1]);
+    out.classId = c.id; t = r.text; found.classId = c.id;
+  }
+
+  /* due date */
+  const dateRules = [
+    [/\b(?:due\s+)?(today|tonight)\b/i,            () => todayISO()],
+    [/\b(?:due\s+)?(tomorrow|tmrw|tmr)\b/i,        () => addDaysISO(todayISO(), 1)],
+    [/\bin\s+(\d+)\s*days?\b/i,                    m => addDaysISO(todayISO(), parseInt(m[1], 10))],
+    [/\bin\s+(?:a|1)\s+week\b/i,                   () => addDaysISO(todayISO(), 7)],
+    [/\bin\s+(\d+)\s*weeks?\b/i,                   m => addDaysISO(todayISO(), parseInt(m[1], 10) * 7)],
+    [/\b(?:due\s+)?(next\s+)?(sun|mon|tues?|wed(?:nes)?|thur?s?|fri|sat(?:ur)?)(?:day)?\b/i,
+      m => {
+        const key = m[2].toLowerCase();
+        const idx = WEEKDAYS.findIndex(d => d.startsWith(key.slice(0, 3) === "tue" ? "tues" : key.slice(0, 3)));
+        return nextWeekday(idx < 0 ? 1 : idx, !!m[1]);
+      }],
+    [/\b(?:due\s+)?(\d{1,2})[\/\-](\d{1,2})\b/i,
+      m => {
+        const now = new Date();
+        let mo = parseInt(m[1], 10) - 1, dy = parseInt(m[2], 10), yr = now.getFullYear();
+        let iso = isoOf(new Date(yr, mo, dy));
+        if (daysUntil(iso) < -30) iso = isoOf(new Date(yr + 1, mo, dy));  // rolled into next year
+        return iso;
+      }]
+  ];
+  for (const [re, fn] of dateRules) {
+    r = take(t, re);
+    if (r.m) { out.due = fn(r.m); t = r.text; found.due = out.due; break; }
+  }
+
+  /* class by "for <name>" — try two words then one, so "for Chemistry test"
+     matches the class on "Chemistry" and leaves "test" in the title */
+  if (!out.classId) {
+    const m = t.match(/\bfor\s+([A-Za-z][A-Za-z0-9]*)(?:\s+([A-Za-z][A-Za-z0-9]*))?/i);
+    if (m) {
+      let c = null, used = 0;
+      if (m[2]) {
+        c = matchClass(m[1] + " " + m[2]);
+        if (c) used = m[0].length;
+      }
+      if (!c) {
+        c = matchClass(m[1]);
+        if (c) used = m[0].toLowerCase().indexOf(m[1].toLowerCase()) + m[1].length;
+      }
+      if (c) {
+        out.classId = c.id; found.classId = c.id;
+        t = t.slice(0, m.index) + " " + t.slice(m.index + used);
+      }
+    }
+  }
+  if (!out.classId) {
+    for (const c of state.classes) {
+      const re = new RegExp("\\b" + c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+      const rr = take(t, re);
+      if (rr.m) { out.classId = c.id; t = rr.text; found.classId = c.id; break; }
+    }
+  }
+
+  /* type — detected from words we deliberately leave in the title */
+  for (const [re, label] of TYPE_WORDS) {
+    if (re.test(t)) { out.type = label; break; }
+  }
+  if (out.est === null) {
+    out.est = ({ essay: 90, exam: 120, project: 120, reading: 45, lab: 75, presentation: 90, study: 60 })[out.type] || 45;
+  }
+
+  out.title = t.replace(/\b(due|for|by|on|at)\b\s*$/i, "")
+               .replace(/^\s*\b(due|for|by|on)\b/i, "")
+               .replace(/\s+/g, " ").trim();
+  if (!out.title) out.title = "Untitled";
+  out.title = out.title[0].toUpperCase() + out.title.slice(1);
+
+  return { fields: out, found };
+}
+
+function renderParseHint() {
+  const el = document.getElementById("parseHint");
+  const raw = document.getElementById("quickInput").value.trim();
+  if (!raw) { el.textContent = ""; return; }
+  const { fields, found } = parseQuickAdd(raw);
+  const bits = [];
+  bits.push("<b>" + esc(fields.title) + "</b>");
+  if (found.classId) bits.push(esc(className(found.classId)));
+  bits.push(fields.due ? "due " + esc(prettyDate(fields.due)) : "no due date");
+  bits.push(fmtMins(fields.est));
+  if (found.priority === "high") bits.push("high priority");
+  el.innerHTML = "→ " + bits.filter(Boolean).join(" · ");
+}
+
+function doQuickAdd() {
+  const input = document.getElementById("quickInput");
+  const raw = input.value.trim();
+  if (!raw) return;
+  addAssignment(parseQuickAdd(raw).fields);
+  input.value = "";
+  renderParseHint();
+  renderAll();
+}
+
+/* =======================================================================
+   Rendering
+   ======================================================================= */
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+
+function itemHTML(a) {
+  const d = a.due ? daysUntil(a.due) : null;
+  let dueCls = "due-ok";
+  if (d !== null && d < 0) dueCls = "due-over";
+  else if (d !== null && d <= 1) dueCls = "due-soon";
+
+  const cls = a.classId ? byId(a.classId) : null;
+  const meta = [];
+  if (cls) meta.push('<span class="dot" style="background:' + esc(cls.color) + '"></span>' + esc(cls.name));
+  meta.push('<span class="pill ' + dueCls + '">' + esc(prettyDate(a.due)) + "</span>");
+  if (a.est) meta.push('<span class="pill">' + fmtMins(a.est) + "</span>");
+  if (a.priority === "high" && !a.done) meta.push('<span class="pill prio-high">high</span>');
+  if (a.type && a.type !== "homework") meta.push('<span class="pill">' + esc(a.type) + "</span>");
+
+  return '<li class="item' + (a.done ? " done" : "") + '">' +
+    '<input type="checkbox" class="check" data-toggle="' + a.id + '"' + (a.done ? " checked" : "") +
+      ' aria-label="Mark ' + esc(a.title) + ' complete">' +
+    '<div class="item-main">' +
+      '<div class="title">' + esc(a.title) + "</div>" +
+      '<div class="meta">' + meta.join("") + "</div>" +
+      (a.notes ? '<div class="note">' + esc(a.notes) + "</div>" : "") +
+    "</div>" +
+    '<div class="row-actions">' +
+      '<button class="x-btn" data-note="' + a.id + '" title="Add or edit a note">Note</button>' +
+      '<button class="x-btn" data-del="' + a.id + '" title="Delete">Delete</button>' +
+    "</div></li>";
+}
+
+function listHTML(items, emptyMsg) {
+  if (!items.length) return '<div class="empty">' + esc(emptyMsg) + "</div>";
+  return '<ul class="list">' + items.map(itemHTML).join("") + "</ul>";
+}
+
+function renderToday() {
+  const open = openItems();
+  const over = open.filter(isOverdue).sort((a, b) => daysUntil(a.due) - daysUntil(b.due));
+  const soon = open.filter(a => dueOn(a, 0) || dueOn(a, 1)).sort(byUrgency);
+  const week = open.filter(a => { const d = daysUntil(a.due); return d >= 2 && d <= 7; })
+                   .sort((a, b) => daysUntil(a.due) - daysUntil(b.due));
+
+  const weekAgo = Date.now() - 7 * MS_DAY;
+  const doneWk = state.assignments.filter(a => a.done && a.doneAt && new Date(a.doneAt).getTime() > weekAgo);
+
+  document.getElementById("sOver").textContent = over.length;
+  document.getElementById("sToday").textContent = open.filter(a => dueOn(a, 0)).length;
+  document.getElementById("sWeek").textContent = open.filter(a => dueWithin(a, 7)).length;
+  document.getElementById("sDone").textContent = doneWk.length;
+
+  const focus = sortedOpen().slice(0, 3);
+  document.getElementById("focusList").innerHTML = state.assignments.length
+    ? listHTML(focus, "Nothing open — you're clear.")
+    : '<div class="empty">Nothing here yet. Type something in the box above — try “Read chapter 4 for History due tomorrow 45m” — or <button class="x-btn" id="sampleInline" style="padding:0;color:var(--accent)">load sample data</button> to look around.</div>';
+
+  document.getElementById("overdueList").innerHTML = listHTML(over, "Nothing overdue. ");
+  document.getElementById("soonList").innerHTML = listHTML(soon, "Nothing due in the next two days.");
+  document.getElementById("weekList").innerHTML = listHTML(week, "Nothing else this week.");
+
+  const si = document.getElementById("sampleInline");
+  if (si) si.onclick = loadSample;
+}
+
+let filters = { status: "open", classId: null };
+
+function renderAll_list() {
+  let items = state.assignments.slice();
+  if (filters.status === "open") items = items.filter(a => !a.done);
+  else if (filters.status === "done") items = items.filter(a => a.done);
+  if (filters.classId) items = items.filter(a => a.classId === filters.classId);
+
+  items.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (a.done) return new Date(b.doneAt || 0) - new Date(a.doneAt || 0);
+    return byUrgency(a, b);
+  });
+
+  document.getElementById("allList").innerHTML =
+    listHTML(items, filters.classId || filters.status !== "open"
+      ? "Nothing matches those filters."
+      : "No open assignments.");
+
+  document.getElementById("classFilters").innerHTML = state.classes.map(c =>
+    '<button class="chip" data-filter="classId" data-value="' + c.id + '" aria-pressed="' +
+    (filters.classId === c.id) + '"><span class="dot" style="background:' + esc(c.color) +
+    ';margin-right:6px"></span>' + esc(c.name) + "</button>").join(" ");
+}
+
+function renderClasses() {
+  const el = document.getElementById("classList");
+  if (!state.classes.length) {
+    el.innerHTML = '<div class="empty">No classes yet. Add one below — then the quick-add box will recognise its name automatically.</div>';
+    return;
+  }
+  el.innerHTML = state.classes.map(c => {
+    const open = state.assignments.filter(a => a.classId === c.id && !a.done).length;
+    const sub = [c.teacher, c.room && "Room " + c.room, plural(open, "open item")].filter(Boolean).join(" · ");
+    return '<div class="class-row">' +
+      '<span class="swatch" style="background:' + esc(c.color) + '"></span>' +
+      '<div style="flex:1"><div class="class-name">' + esc(c.name) + "</div>" +
+      '<div class="class-sub">' + esc(sub) + "</div></div>" +
+      '<button class="x-btn" data-delcls="' + c.id + '">Delete</button></div>';
+  }).join("");
+}
+
+function renderCounts() {
+  document.getElementById("cAll").textContent = openItems().length;
+  document.getElementById("cCls").textContent = state.classes.length;
+  const d = new Date();
+  document.getElementById("todayLabel").textContent =
+    DAY_NAMES[d.getDay()] + ", " + MON_NAMES[d.getMonth()] + " " + d.getDate();
+}
+
+function renderAll() {
+  renderCounts();
+  renderToday();
+  renderAll_list();
+  renderClasses();
+  renderSuggestions();
+}
+
+/* =======================================================================
+   Assistant
+   ======================================================================= */
+
+function say(who, html) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.innerHTML = who === "me" ? esc(html) : html;
+  chat.appendChild(div);
+  div.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function p(text) { return "<p>" + text + "</p>"; }
+function lead(text) { return '<p class="lead">' + text + "</p>"; }
+
+/** Build a study plan that packs the most urgent work into the time available. */
+function buildPlan(minutes) {
+  const tasks = sortedOpen();
+  if (!tasks.length) return null;
+
+  const blocks = [];
+  let left = minutes, sinceBreak = 0;
+
+  for (const t of tasks) {
+    if (left < 15) break;
+    // Long tasks get a capped first session rather than swallowing the whole evening.
+    let chunk = Math.min(t.est || 45, 50, left);
+    if (sinceBreak + chunk > 55 && blocks.length) {
+      const brk = Math.min(10, left - chunk > 0 ? 10 : 0);
+      if (brk > 0 && left > chunk + brk) {
+        blocks.push({ mins: brk, break: true });
+        left -= brk;
+        sinceBreak = 0;
+      }
+    }
+    chunk = Math.min(chunk, left);
+    if (chunk < 15) break;
+    const partial = (t.est || 45) > chunk;
+    blocks.push({ mins: chunk, task: t, partial });
+    left -= chunk;
+    sinceBreak += chunk;
+  }
+  return blocks.length ? { blocks, leftover: left } : null;
+}
+
+function planHTML(minutes) {
+  const plan = buildPlan(minutes);
+  if (!plan) return lead("Nothing open to plan — enjoy the time off.");
+
+  const now = new Date();
+  let clock = now.getHours() * 60 + Math.ceil(now.getMinutes() / 5) * 5;
+
+  let html = lead("Here's " + fmtMins(minutes) + " of work, most urgent first:");
+  for (const b of plan.blocks) {
+    const start = fmtClock(clock), end = fmtClock(clock + b.mins);
+    clock += b.mins;
+    if (b.break) {
+      html += '<div class="plan-block break"><div class="plan-time">' + start + "</div>" +
+              '<div class="plan-what">Break — ' + fmtMins(b.mins) + "</div></div>";
+    } else {
+      const cls = b.task.classId ? esc(className(b.task.classId)) + " · " : "";
+      html += '<div class="plan-block"><div class="plan-time">' + start + "–" + end + "</div>" +
+              '<div class="plan-what"><b>' + esc(b.task.title) + "</b><br>" +
+              '<span style="color:var(--text-dim);font-size:13px">' + cls +
+              "due " + esc(prettyDate(b.task.due)) +
+              (b.partial ? " · first " + fmtMins(b.mins) + " of " + fmtMins(b.task.est) : "") +
+              "</span></div></div>";
+    }
+  }
+  if (plan.leftover >= 15) html += p('<span style="color:var(--text-dim)">' + fmtMins(plan.leftover) + " spare at the end.</span>");
+  return html;
+}
+
+function listAnswer(items, leadText, emptyText) {
+  if (!items.length) return lead(emptyText);
+  return lead(leadText) + '<ul class="list">' + items.map(itemHTML).join("") + "</ul>";
+}
+
+function totalMins(items) { return items.reduce((s, a) => s + (a.est || 0), 0); }
+
+function answer(qRaw) {
+  const q = qRaw.toLowerCase().trim();
+  const open = openItems();
+
+  if (!state.assignments.length) {
+    return lead("I don't know anything about your work yet.") +
+      p("Add something with the box at the top — I understand plain English, like <b>“Essay for English due friday 2h !!”</b>. Once there's a few things in there, ask me what to work on.");
+  }
+
+  /* --- study plan --- */
+  if (/\b(plan|schedule|session|pomodoro)\b/.test(q) || /\bhow should i (spend|use)\b/.test(q)) {
+    let mins = 120;
+    const mh = q.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h)\b/);
+    const mm = q.match(/(\d+)\s*(minutes?|mins?)\b/);
+    if (mh) mins = Math.round(parseFloat(mh[1]) * 60);
+    else if (mm) mins = parseInt(mm[1], 10);
+    return planHTML(Math.max(20, Math.min(mins, 600)));
+  }
+
+  /* --- a specific class --- */
+  for (const c of state.classes) {
+    if (q.includes(c.name.toLowerCase())) {
+      const mine = open.filter(a => a.classId === c.id).sort(byUrgency);
+      return listAnswer(mine,
+        plural(mine.length, "open item") + " for " + esc(c.name) +
+          (mine.length ? " — about " + fmtMins(totalMins(mine)) + " of work." : ""),
+        "Nothing open for " + esc(c.name) + ". You're clear there.");
+    }
+  }
+
+  /* --- overdue / behind --- */
+  if (/\b(overdue|late|behind|missed|missing)\b/.test(q)) {
+    const over = open.filter(isOverdue).sort((a, b) => daysUntil(a.due) - daysUntil(b.due));
+    return listAnswer(over,
+      plural(over.length, "thing") + " past due — start with the oldest.",
+      "Nothing is overdue. You're caught up.");
+  }
+
+  /* --- today --- */
+  if (/\btoday|tonight\b/.test(q)) {
+    const t = open.filter(a => dueOn(a, 0)).sort(byUrgency);
+    const over = open.filter(isOverdue);
+    let html = listAnswer(t,
+      plural(t.length, "thing") + " due today" + (t.length ? " — " + fmtMins(totalMins(t)) + " of work." : ""),
+      "Nothing is due today.");
+    if (over.length) html += p('<span style="color:var(--danger)">Heads up: ' + plural(over.length, "item") + " still overdue.</span>");
+    return html;
+  }
+
+  /* --- tomorrow --- */
+  if (/\btomorrow|tmrw\b/.test(q)) {
+    const t = open.filter(a => dueOn(a, 1)).sort(byUrgency);
+    return listAnswer(t, plural(t.length, "thing") + " due tomorrow.", "Nothing due tomorrow.");
+  }
+
+  /* --- this week --- */
+  if (/\b(week|coming up|upcoming|next few days|soon)\b/.test(q)) {
+    const t = open.filter(a => dueWithin(a, 7)).sort((a, b) => daysUntil(a.due) - daysUntil(b.due));
+    return listAnswer(t,
+      plural(t.length, "thing") + " due in the next 7 days — " + fmtMins(totalMins(t)) + " of work.",
+      "Nothing due in the next 7 days.");
+  }
+
+  /* --- workload --- */
+  if (/\bhow (much|many|long)\b|\bworkload\b|\bleft\b|\btotal\b/.test(q)) {
+    const mins = totalMins(open);
+    const over = open.filter(isOverdue).length;
+    const wk = open.filter(a => dueWithin(a, 7)).length;
+    return lead(plural(open.length, "open assignment") + ", roughly " + fmtMins(mins) + " of work.") +
+      p('<span style="color:var(--text-dim)">' + wk + " due within a week" +
+        (over ? ", " + over + " already overdue" : "") + ". That's about " +
+        fmtMins(Math.round(totalMins(open.filter(a => dueWithin(a, 7))) / 7)) + " a day to clear the week.</span>");
+  }
+
+  /* --- progress --- */
+  if (/\b(done|finished|completed|progress|streak)\b/.test(q)) {
+    const weekAgo = Date.now() - 7 * MS_DAY;
+    const d = state.assignments.filter(a => a.done && a.doneAt && new Date(a.doneAt).getTime() > weekAgo);
+    return lead("You've finished " + plural(d.length, "thing") + " in the last week.") +
+      (d.length ? '<ul class="list">' + d.slice(0, 6).map(itemHTML).join("") + "</ul>"
+                : p('<span style="color:var(--text-dim)">Tick something off and it shows up here.</span>'));
+  }
+
+  /* --- what should I do (also the default) --- */
+  if (/\b(what|which|should|next|focus|start|first|priorit)\b/.test(q) || true) {
+    const top = sortedOpen().slice(0, 3);
+    if (!top.length) return lead("Nothing open at all. Genuinely nothing to do.");
+    const first = top[0];
+    const why = isOverdue(first) ? "it's already late"
+      : daysUntil(first.due) === 0 ? "it's due today"
+      : daysUntil(first.due) === 1 ? "it's due tomorrow"
+      : first.priority === "high" ? "you marked it high priority"
+      : "it's the closest deadline";
+    return lead("Start with <b>" + esc(first.title) + "</b> — " + why +
+        (first.est ? ", and it's about " + fmtMins(first.est) : "") + ".") +
+      '<ul class="list">' + top.map(itemHTML).join("") + "</ul>" +
+      p('<span style="color:var(--text-dim)">Ask me to “plan my next 2 hours” if you want it broken into sessions.</span>');
+  }
+}
+
+function ask(q) {
+  q = String(q || "").trim();
+  if (!q) return;
+  say("me", q);
+  say("bot", answer(q));
+  document.getElementById("askInput").value = "";
+}
+
+const SUGGESTIONS = [
+  "What should I work on?",
+  "What's due this week?",
+  "Am I behind?",
+  "Plan my next 2 hours",
+  "How much work do I have left?"
+];
+
+function renderSuggestions() {
+  const el = document.getElementById("suggestions");
+  const list = SUGGESTIONS.slice();
+  const c = state.classes[0];
+  if (c) list.push("What's due for " + c.name + "?");
+  el.innerHTML = list.map(s => '<button class="chip" data-ask="' + esc(s) + '">' + esc(s) + "</button>").join("");
+}
+
+/* =======================================================================
+   Sample data / backup
+   ======================================================================= */
+
+function loadSample() {
+  if (state.assignments.length && !confirm("This adds sample classes and assignments to what you already have. Continue?")) return;
+  const chem = addClass("Chemistry", "Ms. Okafor", "204");
+  const eng  = addClass("English", "Mr. Duarte", "112");
+  const hist = addClass("History", "Ms. Bell", "301");
+  const math = addClass("Algebra II", "Mr. Ito", "118");
+
+  const T = todayISO();
+  [
+    { title: "Lab report: titration",   classId: chem.id, due: addDaysISO(T, -1), est: 90,  priority: "high",   type: "lab" },
+    { title: "Read chapters 7–8",       classId: hist.id, due: T,                 est: 45,  priority: "normal", type: "reading" },
+    { title: "Problem set 12",          classId: math.id, due: T,                 est: 60,  priority: "normal" },
+    { title: "Essay draft: Of Mice and Men", classId: eng.id, due: addDaysISO(T, 2), est: 120, priority: "high", type: "essay" },
+    { title: "Unit 4 test",             classId: chem.id, due: addDaysISO(T, 4), est: 120, priority: "high",   type: "exam" },
+    { title: "Vocab quiz prep",         classId: eng.id,  due: addDaysISO(T, 5), est: 30,  priority: "low",    type: "study" },
+    { title: "Group project outline",   classId: hist.id, due: addDaysISO(T, 9), est: 75,  priority: "normal", type: "project" }
+  ].forEach(addAssignment);
+
+  renderAll();
+  showTab("today");
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "studydesk-" + todayISO() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function importBackup(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!Array.isArray(d.assignments)) throw new Error("not a StudyDesk backup");
+      if (!confirm("Replace everything currently saved with this backup?")) return;
+      state = {
+        classes: d.classes || [],
+        assignments: d.assignments,
+        settings: Object.assign({ theme: "auto" }, d.settings || {})
+      };
+      save();
+      applyTheme();
+      renderAll();
+    } catch (e) {
+      alert("Couldn't read that file: " + e.message);
+    }
+  };
+  rd.readAsText(file);
+}
+
+/* =======================================================================
+   Theme + tabs + events
+   ======================================================================= */
+
+function applyTheme() {
+  const t = state.settings.theme;
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+}
+
+function cycleTheme() {
+  const order = ["auto", "light", "dark"];
+  state.settings.theme = order[(order.indexOf(state.settings.theme) + 1) % 3];
+  save();
+  applyTheme();
+  document.getElementById("themeBtn").textContent =
+    "Theme: " + state.settings.theme;
+}
+
+function showTab(name) {
+  document.querySelectorAll("nav.tabs button").forEach(b =>
+    b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  ["today", "all", "classes", "assistant"].forEach(v =>
+    document.getElementById("view-" + v).hidden = (v !== name));
+  if (name === "assistant") {
+    if (!document.getElementById("chat").children.length) {
+      say("bot", lead("Hey — I keep track of what you've got due.") +
+        p('Ask me things like <b>“what should I work on?”</b>, <b>“what\'s due this week?”</b>, or <b>“plan my next 2 hours”</b>. I only know what you\'ve added, so the more you put in the quick-add box, the more useful I am.'));
+    }
+    document.getElementById("askInput").focus();
+  }
+}
+
+/* --- wiring --- */
+
+document.getElementById("quickBtn").onclick = doQuickAdd;
+document.getElementById("quickInput").addEventListener("input", renderParseHint);
+document.getElementById("quickInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") doQuickAdd();
+});
+
+document.querySelectorAll("nav.tabs button").forEach(b => {
+  b.onclick = () => showTab(b.dataset.tab);
+});
+
+document.getElementById("themeBtn").onclick = cycleTheme;
+
+document.getElementById("clsAdd").onclick = () => {
+  const n = document.getElementById("clsName");
+  if (!n.value.trim()) { n.focus(); return; }
+  addClass(n.value, document.getElementById("clsTeacher").value, document.getElementById("clsRoom").value);
+  n.value = "";
+  document.getElementById("clsTeacher").value = "";
+  document.getElementById("clsRoom").value = "";
+  renderAll();
+};
+document.getElementById("clsName").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("clsAdd").click();
+});
+
+document.getElementById("askBtn").onclick = () => ask(document.getElementById("askInput").value);
+document.getElementById("askInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") ask(e.target.value);
+});
+
+document.getElementById("filters").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  if (chip.dataset.filter === "status") filters.status = chip.dataset.value;
+  else filters.classId = filters.classId === chip.dataset.value ? null : chip.dataset.value;
+  document.querySelectorAll('#filters .chip[data-filter="status"]').forEach(c =>
+    c.setAttribute("aria-pressed", String(c.dataset.value === filters.status)));
+  renderAll_list();
+});
+
+/* Delegated row actions — one listener covers every list, including the chat. */
+document.body.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.del) {
+    removeAssignment(t.dataset.del);
+  } else if (t.dataset && t.dataset.delcls) {
+    removeClass(t.dataset.delcls);
+  } else if (t.dataset && t.dataset.note) {
+    const a = state.assignments.find(x => x.id === t.dataset.note);
+    if (!a) return;
+    const v = prompt("Note for “" + a.title + "”:", a.notes || "");
+    if (v !== null) { a.notes = v.trim(); save(); renderAll(); }
+  } else if (t.closest && t.closest("[data-ask]")) {
+    ask(t.closest("[data-ask]").dataset.ask);
+  }
+});
+
+document.body.addEventListener("change", e => {
+  if (e.target.dataset && e.target.dataset.toggle) toggleDone(e.target.dataset.toggle);
+});
+
+document.getElementById("exportBtn").onclick = exportBackup;
+document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+document.getElementById("importFile").onchange = e => {
+  if (e.target.files[0]) importBackup(e.target.files[0]);
+  e.target.value = "";
+};
+document.getElementById("sampleBtn").onclick = loadSample;
+document.getElementById("wipeBtn").onclick = () => {
+  if (!confirm("Delete every class and assignment saved here? This can't be undone.")) return;
+  state = blank();
+  save();
+  document.getElementById("chat").innerHTML = "";
+  applyTheme();
+  renderAll();
+};
+
+/* "/" jumps to quick add, like a search box. */
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById("quickInput").focus();
+  }
+});
+
+applyTheme();
+document.getElementById("themeBtn").textContent = "Theme: " + state.settings.theme;
+renderAll();
+showTab("today");
+</script>
+</body>
+</html>
