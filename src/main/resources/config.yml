@@ -1,0 +1,105 @@
+# Hunter's Wrath
+# Every number here is live-reloadable with /hunterswrath reload.
+
+item:
+  material: NETHERITE_AXE
+  # Added on top of the player's base 1.0 attack damage, so 9.0 = 10 damage per hit.
+  attack-damage: 9.0
+  # Resulting attack speed in swings per second (a vanilla netherite axe is 1.0).
+  attack-speed: 1.0
+  unbreakable: true
+
+# The two-tone palette the whole kit is drawn in.
+colors:
+  black:
+    r: 0
+    g: 0
+    b: 0
+  off-white:
+    r: 220
+    g: 220
+    b: 215
+  warm-white:
+    r: 255
+    g: 240
+    b: 214
+
+# Passive aura shown while the axe is held in the main hand.
+aura:
+  period-ticks: 2
+  # Square bursts spawned per aura frame, before Ruin and cooldown scaling.
+  squares-per-tick: 2
+  # Share of aura particles that are pure black; the rest are off-white.
+  black-chance: 0.86
+  base-size: 0.7
+  # Chance a burst drifts downward instead of hanging in place.
+  fall-chance: 0.3
+  darkness:
+    period-ticks: 60
+    radius: 8.0
+    chance: 0.12
+    duration-ticks: 25
+
+# Hex: Mark of the Hunt.
+ruin:
+  max-stacks: 5
+  # Stacks collapse if no hit lands within this many ticks.
+  decay-ticks: 120
+  reset-on-miss: true
+  action-bar: true
+
+abilities:
+  ravage:
+    cooldown-seconds: 12
+    windup-ticks: 8
+    reach: 3.0
+    radius: 5.5
+    max-damage: 11.0
+    min-damage: 3.0
+    knockback: 1.4
+
+  fear-of-the-hunt:
+    cooldown-seconds: 14
+    range: 14.0
+    duration-ticks: 160
+    slowness-amplifier: 1
+    # Fraction of jump strength removed while marked (0.45 = 55% of normal jump).
+    jump-reduction: 0.45
+    bonus-damage-multiplier: 1.35
+    per-layer-damage-bonus: 0.06
+    collapse-knockback: 0.95
+    collapse-slowness-ticks: 80
+    collapse-slowness-amplifier: 1
+
+  deadly-pursuit:
+    cooldown-seconds: 11
+    forward-power: 1.3
+    upward-power: 0.55
+    max-air-ticks: 45
+    radius: 6.0
+    max-damage: 9.0
+    min-damage: 3.0
+    knockback: 1.25
+    slowness-ticks: 80
+    weakness-ticks: 100
+    crack-ticks: 60
+
+  bloodlust:
+    execute-damage: 18.0
+    radius: 7.0
+    aoe-max-damage: 12.0
+    aoe-min-damage: 4.0
+    knockback: 1.7
+    waves: 3
+
+# Chance for nearby players to flicker with Darkness when an ability fires.
+darkness-flicker:
+  ability-chance: 0.35
+  radius: 10.0
+  duration-ticks: 25
+
+# The "impact glitch" over the wielder's own screen on every activation.
+self-flicker:
+  enabled: true
+  duration-ticks: 10
+  use-blindness: false

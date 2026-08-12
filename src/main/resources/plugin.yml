@@ -1,0 +1,21 @@
+name: ${project.name}
+version: ${project.version}
+main: com.wyattk.hunterswrath.HuntersWrathPlugin
+api-version: '1.21'
+authors: [wyattKnn132r4tyu]
+description: ${project.description}
+website: https://github.com/wyattKnn132r4tyu/Minecraft-mod
+
+commands:
+  hunterswrath:
+    description: Give the Hunter's Wrath axe or reload the plugin.
+    usage: /<command> give [player] | /<command> reload
+    aliases: [hw, wrath]
+
+permissions:
+  hunterswrath.give:
+    description: Allows spawning the Hunter's Wrath axe.
+    default: op
+  hunterswrath.reload:
+    description: Allows reloading the plugin configuration.
+    default: op
